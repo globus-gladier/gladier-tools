@@ -53,8 +53,13 @@ build = [
 include = ["gladier_tools*"]
 
 [tool.setuptools_scm]
-# Versions are derived from git tags like v0.5.4
-tag_regex = "^v(?P<version>[0-9]+(?:\\.[0-9]+)*)$"
+# The version is derived from the latest git tag (e.g. "v0.6.0" -> "0.6.0", and pre-releases such as
+# "v0.6.0b2" -> "0.6.0b2"). Only release tags are considered; ad-hoc tags with a hyphen, such as
+# "v0.6.3-TEST", are ignored since they are not valid versions.
+git_describe_command = [
+    "git", "describe", "--dirty", "--tags", "--long",
+    "--match", "v[0-9]*", "--exclude", "*-*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["gladier_tools/tests"]
