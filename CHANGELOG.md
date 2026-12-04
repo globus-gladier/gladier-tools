@@ -2,8 +2,6 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-### Unreleased
-
 ### Bug Fixes
 
 * AsymmetricDecrypt overwrote the encrypted input file when `output_file` contained `~`
@@ -12,6 +10,10 @@ All notable changes to this project will be documented in this file. See [standa
 * Encrypt docstring incorrectly stated that the original file was overwritten
 * Publishv2 failed with `NotADirectoryError` on Python 3.13+ when gathering metadata for a folder
 * Publishv2 detected `.tsv` files as `text/csv` with newer versions of puremagic
+
+### Features
+
+* Added DeleteIf Tool, which can delete folders with some specified safeguards
 
 ### Removed
 
