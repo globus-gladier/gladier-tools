@@ -21,6 +21,7 @@ def publishv2_gather_metadata(
     enable_transfer: bool = True,
     enable_meta_dc: bool = True,
     enable_meta_files: bool = True,
+    max_size: int = None,
     **data,
 ):
     import json
@@ -228,6 +229,21 @@ def publishv2_gather_metadata(
         return new_metadata
 
     dataset = pathlib.Path(dataset)
+    if max_size is not None:
+        if max_size < 0:
+            raise ValueError(f"max_size must be non-negative, got {max_size}")
+        if not dataset.exists():
+            raise ValueError(f"File does not exist: {dataset}")
+        if dataset.is_file():
+            total_size = dataset.stat().st_size
+        else:
+            total_size = sum(
+                p.stat().st_size for p in dataset.rglob("*") if p.is_file()
+            )
+        if total_size > max_size:
+            raise ValueError(
+                f"Dataset size ({total_size} bytes) exceeds maximum allowed max_size ({max_size} bytes)"
+            )
     destination_path = pathlib.Path(destination) / dataset.name
     subject = urllib.parse.urlunparse(
         ("globus", destination_collection, str(destination_path), "", "", "")

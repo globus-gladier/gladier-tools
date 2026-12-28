@@ -118,6 +118,26 @@ def test_metadata_file_precedence(publish_input):
     assert content["foo"] == "car"
 
 
+def test_publish_max_size_allows_within_limit(publish_input, tmp_path):
+    data_file = tmp_path / "small.txt"
+    data_file.write_bytes(b"hello world")
+    publish_input["dataset"] = str(data_file)
+    publish_input["max_size"] = 11
+    output = publishv2_gather_metadata(**publish_input)
+    assert "search" in output and "transfer" in output
+
+
+def test_publish_max_size_rejects_oversized_dataset(publish_input, tmp_path):
+    subdir = tmp_path / "big_dataset"
+    subdir.mkdir()
+    (subdir / "a.bin").write_bytes(b"x" * 60)
+    (subdir / "b.bin").write_bytes(b"y" * 60)
+    publish_input["dataset"] = str(subdir)
+    publish_input["max_size"] = 100
+    with pytest.raises(ValueError, match="exceeds maximum allowed max_size"):
+        publishv2_gather_metadata(**publish_input)
+
+
 def test_bad_metadata_file(publish_input):
     publish_input["metadata_file"] = mock_data / "random.data"
     with pytest.raises(ValueError):
